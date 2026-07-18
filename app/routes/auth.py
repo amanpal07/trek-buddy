@@ -1,5 +1,7 @@
 """Authentication routes – login, register, logout."""
 
+import re
+
 from flask import Blueprint, render_template, redirect, url_for, request, flash, current_app
 from flask_login import login_user, logout_user, login_required, current_user
 
@@ -58,6 +60,10 @@ def register():
             flash("All required fields must be filled.", "danger")
             return redirect(url_for("auth.register"))
 
+        if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
+            flash("Please enter a valid email address.", "danger")
+            return redirect(url_for("auth.register"))
+
         if password != confirm:
             flash("Passwords do not match.", "danger")
             return redirect(url_for("auth.register"))
@@ -68,6 +74,10 @@ def register():
 
         if role not in ("user", "staff"):
             flash("Invalid role selected.", "danger")
+            return redirect(url_for("auth.register"))
+
+        if role == "staff" and not experience:
+            flash("Experience is required for staff registration.", "danger")
             return redirect(url_for("auth.register"))
 
         db = current_app.config["DATABASE"]
