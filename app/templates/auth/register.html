@@ -10,37 +10,53 @@
             <p class="text-muted">Join Trek Buddy as a Trekker or Staff member</p>
         </div>
 
+        {% block flashes %}
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-container mb-4">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                <i class="bi bi-{% if category == 'success' %}check-circle{% elif category == 'danger' %}exclamation-triangle{% elif category == 'warning' %}exclamation-circle{% else %}info-circle{% endif %}"></i>
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+        {% endblock %}
+
         <form method="POST" action="{{ url_for('auth.register') }}">
             <div class="row">
                 <div class="col-md-6 mb-3">
                     <label for="full_name" class="form-label">Full Name <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" id="full_name" name="full_name" required>
+                    <input type="text" class="form-control" id="full_name" name="full_name" autocomplete="name" required>
                 </div>
                 <div class="col-md-6 mb-3">
                     <label for="username" class="form-label">Username <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" id="username" name="username" required>
+                    <input type="text" class="form-control" id="username" name="username" autocomplete="username" required>
                 </div>
             </div>
 
             <div class="row">
                 <div class="col-md-6 mb-3">
                     <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
-                    <input type="email" class="form-control" id="email" name="email" required>
+                    <input type="email" class="form-control" id="email" name="email" autocomplete="email" required>
                 </div>
                 <div class="col-md-6 mb-3">
                     <label for="phone" class="form-label">Phone</label>
-                    <input type="tel" class="form-control" id="phone" name="phone">
+                    <input type="tel" class="form-control" id="phone" name="phone" autocomplete="tel">
                 </div>
             </div>
 
             <div class="row">
                 <div class="col-md-6 mb-3">
                     <label for="password" class="form-label">Password <span class="text-danger">*</span></label>
-                    <input type="password" class="form-control" id="password" name="password" minlength="4" required>
+                    <input type="password" class="form-control" id="password" name="password" minlength="4" autocomplete="new-password" required>
                 </div>
                 <div class="col-md-6 mb-3">
                     <label for="confirm_password" class="form-label">Confirm Password <span class="text-danger">*</span></label>
-                    <input type="password" class="form-control" id="confirm_password" name="confirm_password" minlength="4" required>
+                    <input type="password" class="form-control" id="confirm_password" name="confirm_password" minlength="4" autocomplete="new-password" required>
                 </div>
             </div>
 
