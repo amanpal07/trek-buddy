@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Register – Trek Buddy{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card auth-card-wide">
+        <div class="auth-header">
+            <i class="bi bi-compass auth-logo"></i>
+            <h1>Create Account</h1>
+            <p class="text-muted">Join Trek Buddy as a Trekker or Staff member</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.register') }}">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="full_name" class="form-label">Full Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="full_name" name="full_name" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="username" class="form-label">Username <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="username" name="username" required>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
+                    <input type="email" class="form-control" id="email" name="email" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="phone" class="form-label">Phone</label>
+                    <input type="tel" class="form-control" id="phone" name="phone">
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="password" class="form-label">Password <span class="text-danger">*</span></label>
+                    <input type="password" class="form-control" id="password" name="password" minlength="4" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="confirm_password" class="form-label">Confirm Password <span class="text-danger">*</span></label>
+                    <input type="password" class="form-control" id="confirm_password" name="confirm_password" minlength="4" required>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="role" class="form-label">Register As <span class="text-danger">*</span></label>
+                <select class="form-select" id="role" name="role" required>
+                    <option value="user" selected>Trekker (User)</option>
+                    <option value="staff">Trek Staff</option>
+                </select>
+                <div class="form-text">Staff accounts require admin approval before activation.</div>
+            </div>
+
+            <div class="mb-4">
+                <label for="experience" class="form-label">Experience / Bio</label>
+                <textarea class="form-control" id="experience" name="experience" rows="2"
+                          placeholder="Tell us about your trekking experience..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 btn-lg" id="register-btn">
+                <i class="bi bi-person-plus"></i> Create Account
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

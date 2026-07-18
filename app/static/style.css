@@ -1,0 +1,369 @@
+/* ============================================================
+   Trek Buddy – Custom Styles
+   Built on Bootstrap 5.3 – Inter font family
+   ============================================================ */
+
+:root {
+    --tb-primary: #2563eb;
+    --tb-primary-hover: #1d4ed8;
+    --tb-gradient: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #2563eb 100%);
+    --tb-surface: #ffffff;
+    --tb-surface-hover: #f8fafc;
+    --tb-border: #e2e8f0;
+    --tb-text: #1e293b;
+    --tb-text-muted: #64748b;
+    --tb-nav-bg: #0f172a;
+    --tb-radius: 12px;
+    --tb-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 4px 16px rgba(0, 0, 0, 0.04);
+    --tb-shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.12);
+}
+
+* {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+body {
+    background: #f1f5f9;
+    color: var(--tb-text);
+    min-height: 100vh;
+}
+
+/* ---- Navbar ---- */
+.navbar {
+    background: var(--tb-nav-bg);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    padding: 0.6rem 0;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+}
+
+.navbar-brand {
+    color: #fff !important;
+    font-weight: 700;
+    font-size: 1.3rem;
+    letter-spacing: -0.02em;
+}
+
+.navbar-brand i {
+    color: var(--tb-primary);
+}
+
+.nav-link {
+    color: rgba(255,255,255,0.72) !important;
+    font-weight: 500;
+    font-size: 0.88rem;
+    padding: 0.5rem 0.85rem !important;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    color: #fff !important;
+    background: rgba(255,255,255,0.1);
+}
+
+.role-badge {
+    background: rgba(37, 99, 235, 0.2);
+    color: #60a5fa;
+    font-weight: 600;
+    font-size: 0.75rem;
+    padding: 0.35em 0.7em;
+    border-radius: 6px;
+}
+
+/* ---- Page Header ---- */
+.page-header {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--tb-border);
+}
+
+.page-header h1 {
+    font-weight: 700;
+    font-size: 1.6rem;
+    color: var(--tb-text);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.page-header h1 i {
+    color: var(--tb-primary);
+}
+
+/* ---- Auth Pages ---- */
+.auth-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--tb-gradient);
+    padding: 2rem 1rem;
+}
+
+.auth-card {
+    background: var(--tb-surface);
+    border-radius: var(--tb-radius);
+    box-shadow: var(--tb-shadow-lg);
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 440px;
+}
+
+.auth-card-wide {
+    max-width: 600px;
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.auth-logo {
+    font-size: 3rem;
+    color: var(--tb-primary);
+    display: block;
+    margin-bottom: 0.75rem;
+}
+
+.auth-header h1 {
+    font-weight: 800;
+    font-size: 1.8rem;
+    margin-bottom: 0.25rem;
+    letter-spacing: -0.02em;
+}
+
+.auth-footer {
+    text-align: center;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--tb-border);
+}
+
+.auth-footer a {
+    color: var(--tb-primary);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.auth-footer a:hover {
+    text-decoration: underline;
+}
+
+/* ---- Cards ---- */
+.content-card {
+    border: 1px solid var(--tb-border);
+    border-radius: var(--tb-radius);
+    box-shadow: var(--tb-shadow);
+    overflow: hidden;
+    transition: box-shadow 0.2s ease;
+}
+
+.content-card .card-header {
+    background: var(--tb-surface);
+    border-bottom: 1px solid var(--tb-border);
+    padding: 1rem 1.25rem;
+    font-weight: 600;
+}
+
+.content-card .card-header h5 {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.content-card .card-header h5 i {
+    color: var(--tb-primary);
+}
+
+/* ---- Stat Cards ---- */
+.stat-card {
+    border-radius: var(--tb-radius);
+    padding: 1.25rem;
+    text-align: center;
+    box-shadow: var(--tb-shadow);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--tb-shadow-lg);
+}
+
+.stat-primary { background: #eff6ff; }
+.stat-primary::before { background: #2563eb; }
+.stat-primary .stat-icon { color: #2563eb; }
+
+.stat-success { background: #f0fdf4; }
+.stat-success::before { background: #16a34a; }
+.stat-success .stat-icon { color: #16a34a; }
+
+.stat-info { background: #ecfeff; }
+.stat-info::before { background: #0891b2; }
+.stat-info .stat-icon { color: #0891b2; }
+
+.stat-warning { background: #fffbeb; }
+.stat-warning::before { background: #d97706; }
+.stat-warning .stat-icon { color: #d97706; }
+
+.stat-danger { background: #fef2f2; }
+.stat-danger::before { background: #dc2626; }
+.stat-danger .stat-icon { color: #dc2626; }
+
+.stat-secondary { background: #f8fafc; }
+.stat-secondary::before { background: #475569; }
+.stat-secondary .stat-icon { color: #475569; }
+
+.stat-icon {
+    font-size: 1.5rem;
+    margin-bottom: 0.35rem;
+}
+
+.stat-value {
+    font-size: 1.8rem;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--tb-text);
+}
+
+.stat-label {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--tb-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+/* ---- Trek Cards ---- */
+.trek-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.trek-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--tb-shadow-lg);
+}
+
+/* ---- Tables ---- */
+.table {
+    font-size: 0.88rem;
+}
+
+.table thead th {
+    background: #f8fafc;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: var(--tb-text-muted);
+    border-bottom: 2px solid var(--tb-border);
+    padding: 0.85rem 1rem;
+}
+
+.table td {
+    padding: 0.75rem 1rem;
+    vertical-align: middle;
+}
+
+/* ---- Buttons ---- */
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+    font-size: 0.88rem;
+    transition: all 0.2s ease;
+}
+
+.btn-primary {
+    background: var(--tb-primary);
+    border-color: var(--tb-primary);
+}
+
+.btn-primary:hover {
+    background: var(--tb-primary-hover);
+    border-color: var(--tb-primary-hover);
+    transform: translateY(-1px);
+}
+
+.btn-lg {
+    padding: 0.7rem 1.5rem;
+    font-size: 1rem;
+}
+
+/* ---- Forms ---- */
+.form-control,
+.form-select {
+    border-radius: 8px;
+    border-color: var(--tb-border);
+    padding: 0.55rem 0.85rem;
+    font-size: 0.9rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--tb-primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.input-group-text {
+    border-radius: 8px 0 0 8px;
+    border-color: var(--tb-border);
+    background: #f8fafc;
+    color: var(--tb-text-muted);
+}
+
+/* ---- Flash Messages ---- */
+.flash-container {
+    margin-bottom: 1rem;
+}
+
+.alert {
+    border-radius: 10px;
+    font-size: 0.88rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: none;
+}
+
+/* ---- Badges ---- */
+.badge {
+    font-weight: 500;
+    font-size: 0.75rem;
+    padding: 0.35em 0.65em;
+    border-radius: 6px;
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 768px) {
+    .page-header h1 {
+        font-size: 1.3rem;
+    }
+
+    .stat-card {
+        padding: 1rem;
+    }
+
+    .stat-value {
+        font-size: 1.4rem;
+    }
+
+    .auth-card {
+        padding: 1.75rem;
+    }
+}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Booking History – Trek Buddy{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-clock-history"></i> Booking History</h1>
+    <p class="text-muted">Your complete trekking journey</p>
+</div>
+
+<div class="card content-card">
+    <div class="card-body p-0">
+        {% if bookings %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>Trek</th><th>Location</th><th>Difficulty</th><th>Dates</th><th>Booked On</th><th>Status</th></tr></thead>
+                <tbody>
+                {% for b in bookings %}
+                <tr>
+                    <td><strong>{{ b['trek_name'] }}</strong></td>
+                    <td>{{ b['location'] }}</td>
+                    <td>
+                        <span class="badge bg-{{ 'success' if b['difficulty']=='Easy' else 'warning' if b['difficulty']=='Moderate' else 'danger' }}">
+                            {{ b['difficulty'] }}
+                        </span>
+                    </td>
+                    <td class="small">{{ b['start_date'] or '—' }} – {{ b['end_date'] or '—' }}</td>
+                    <td>{{ b['booking_date'][:10] }}</td>
+                    <td>
+                        <span class="badge bg-{{ 'success' if b['status']=='Booked' else 'secondary' if b['status']=='Cancelled' else 'primary' }}">
+                            {{ b['status'] }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-journal display-3 text-muted"></i>
+            <h5 class="text-muted mt-3">No booking history yet</h5>
+            <a href="{{ url_for('user.dashboard') }}" class="btn btn-primary mt-2">Explore Treks</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

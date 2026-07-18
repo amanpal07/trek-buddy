@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard – Trek Buddy{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-speedometer2"></i> Admin Dashboard</h1>
+    <p class="text-muted">Overview of your trekking management system</p>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4 col-lg-2">
+        <div class="stat-card stat-primary">
+            <div class="stat-icon"><i class="bi bi-geo-alt-fill"></i></div>
+            <div class="stat-value">{{ stats.total_treks }}</div>
+            <div class="stat-label">Total Treks</div>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+        <div class="stat-card stat-success">
+            <div class="stat-icon"><i class="bi bi-signpost-2-fill"></i></div>
+            <div class="stat-value">{{ stats.open_treks }}</div>
+            <div class="stat-label">Open Treks</div>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+        <div class="stat-card stat-info">
+            <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+            <div class="stat-value">{{ stats.total_users }}</div>
+            <div class="stat-label">Users</div>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+        <div class="stat-card stat-warning">
+            <div class="stat-icon"><i class="bi bi-person-badge-fill"></i></div>
+            <div class="stat-value">{{ stats.total_staff }}</div>
+            <div class="stat-label">Staff</div>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+        <div class="stat-card stat-danger">
+            <div class="stat-icon"><i class="bi bi-hourglass-split"></i></div>
+            <div class="stat-value">{{ stats.pending_staff }}</div>
+            <div class="stat-label">Pending Staff</div>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+        <div class="stat-card stat-secondary">
+            <div class="stat-icon"><i class="bi bi-journal-check"></i></div>
+            <div class="stat-value">{{ stats.total_bookings }}</div>
+            <div class="stat-label">Bookings</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card content-card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Recent Bookings</h5>
+                <a href="{{ url_for('admin.bookings') }}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_bookings %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead><tr><th>User</th><th>Trek</th><th>Date</th><th>Status</th></tr></thead>
+                        <tbody>
+                        {% for b in recent_bookings %}
+                        <tr>
+                            <td>{{ b['full_name'] or b['username'] }}</td>
+                            <td>{{ b['trek_name'] }}</td>
+                            <td>{{ b['booking_date'][:10] }}</td>
+                            <td><span class="badge bg-{{ 'success' if b['status']=='Booked' else 'secondary' }}">{{ b['status'] }}</span></td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-4">No bookings yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card content-card">
+            <div class="card-header"><h5 class="mb-0"><i class="bi bi-lightning-charge"></i> Quick Actions</h5></div>
+            <div class="card-body d-grid gap-2">
+                <a href="{{ url_for('admin.add_trek') }}" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Add New Trek</a>
+                <a href="{{ url_for('admin.staff_list') }}" class="btn btn-outline-warning"><i class="bi bi-person-check"></i> Manage Staff ({{ stats.pending_staff }} pending)</a>
+                <a href="{{ url_for('admin.user_list') }}" class="btn btn-outline-info"><i class="bi bi-people"></i> View All Users</a>
+                <a href="{{ url_for('admin.bookings') }}" class="btn btn-outline-secondary"><i class="bi bi-journal-text"></i> All Bookings</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

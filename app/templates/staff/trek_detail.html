@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Trek: {{ trek['name'] }} – Trek Buddy{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-signpost-2"></i> {{ trek['name'] }}</h1>
+    <p class="text-muted"><i class="bi bi-geo-alt"></i> {{ trek['location'] }}</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card content-card">
+            <div class="card-header"><h5 class="mb-0">Trek Details</h5></div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Status</dt>
+                    <dd class="col-sm-7">
+                        <span class="badge bg-{{ 'primary' if trek['status']=='Open' else 'secondary' if trek['status']=='Closed' else 'success' if trek['status']=='Completed' else 'warning' }}">
+                            {{ trek['status'] }}
+                        </span>
+                    </dd>
+                    <dt class="col-sm-5">Difficulty</dt>
+                    <dd class="col-sm-7">{{ trek['difficulty'] }}</dd>
+                    <dt class="col-sm-5">Duration</dt>
+                    <dd class="col-sm-7">{{ trek['duration_days'] }} days</dd>
+                    <dt class="col-sm-5">Slots</dt>
+                    <dd class="col-sm-7">{{ trek['available_slots'] }} / {{ trek['total_slots'] }} available</dd>
+                    <dt class="col-sm-5">Dates</dt>
+                    <dd class="col-sm-7">{{ trek['start_date'] or '—' }} to {{ trek['end_date'] or '—' }}</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card content-card mt-3">
+            <div class="card-header"><h5 class="mb-0">Update Trek</h5></div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('staff.update_trek', trek_id=trek['id']) }}">
+                    <div class="mb-3">
+                        <label for="status" class="form-label">Status</label>
+                        <select class="form-select" id="status" name="status">
+                            {% for s in ['Open','Closed','Completed'] %}
+                            <option value="{{ s }}" {{ 'selected' if trek['status']==s }}>{{ s }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="available_slots" class="form-label">Available Slots</label>
+                        <input type="number" class="form-control" id="available_slots" name="available_slots"
+                               value="{{ trek['available_slots'] }}" min="0" max="{{ trek['total_slots'] }}">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-check-lg"></i> Update
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card content-card">
+            <div class="card-header d-flex justify-content-between">
+                <h5 class="mb-0"><i class="bi bi-people"></i> Participants ({{ participants|length }})</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if participants %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Booked On</th></tr></thead>
+                        <tbody>
+                        {% for p in participants %}
+                        <tr>
+                            <td>{{ p['full_name'] or p['username'] }}</td>
+                            <td>{{ p['email'] }}</td>
+                            <td>{{ p['phone'] or '—' }}</td>
+                            <td>{{ p['booking_date'][:10] }}</td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-4">No participants booked yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a href="{{ url_for('staff.dashboard') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back to Dashboard</a>
+</div>
+{% endblock %}

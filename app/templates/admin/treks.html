@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Manage Treks – Trek Buddy{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+        <h1><i class="bi bi-geo-alt"></i> Manage Treks</h1>
+        <p class="text-muted">Create, edit, and manage all trekking routes</p>
+    </div>
+    <a href="{{ url_for('admin.add_trek') }}" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Add Trek</a>
+</div>
+
+<div class="card content-card mb-4">
+    <div class="card-body">
+        <form method="GET" class="d-flex gap-2">
+            <input type="text" class="form-control" name="q" value="{{ search }}" placeholder="Search by name, location, or ID...">
+            <button class="btn btn-outline-primary"><i class="bi bi-search"></i></button>
+            {% if search %}<a href="{{ url_for('admin.treks') }}" class="btn btn-outline-secondary">Clear</a>{% endif %}
+        </form>
+    </div>
+</div>
+
+<div class="card content-card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>ID</th><th>Name</th><th>Location</th><th>Difficulty</th>
+                        <th>Slots</th><th>Status</th><th>Staff</th><th>Dates</th><th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for t in treks %}
+                <tr>
+                    <td>{{ t['id'] }}</td>
+                    <td><strong>{{ t['name'] }}</strong></td>
+                    <td>{{ t['location'] }}</td>
+                    <td>
+                        <span class="badge bg-{{ 'success' if t['difficulty']=='Easy' else 'warning' if t['difficulty']=='Moderate' else 'danger' }}">
+                            {{ t['difficulty'] }}
+                        </span>
+                    </td>
+                    <td>{{ t['available_slots'] }}/{{ t['total_slots'] }}</td>
+                    <td>
+                        <span class="badge bg-{{ 'primary' if t['status']=='Open' else 'secondary' if t['status']=='Closed' else 'success' if t['status']=='Completed' else 'info' if t['status']=='Approved' else 'warning' }}">
+                            {{ t['status'] }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if t['assigned_staff_id'] %}
+                        <span class="badge bg-info">Staff #{{ t['assigned_staff_id'] }}</span>
+                        {% else %}
+                        <span class="text-muted">—</span>
+                        {% endif %}
+                    </td>
+                    <td class="small">{{ t['start_date'] or '—' }}</td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            <a href="{{ url_for('admin.edit_trek', trek_id=t['id']) }}" class="btn btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></a>
+                            <form method="POST" action="{{ url_for('admin.delete_trek', trek_id=t['id']) }}" class="d-inline">
+                                <button type="submit" class="btn btn-outline-danger" title="Delete" onclick="return confirm('Delete this trek?')"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="9" class="text-center text-muted py-4">No treks found.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
