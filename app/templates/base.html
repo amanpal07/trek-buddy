@@ -54,6 +54,7 @@
 
     <main class="{% if current_user.is_authenticated %}py-4{% endif %}">
         <div class="container">
+            {% block flashes %}
             {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
             <div class="flash-container">
@@ -67,6 +68,7 @@
             </div>
             {% endif %}
             {% endwith %}
+            {% endblock %}
 
             {% block content %}{% endblock %}
         </div>
