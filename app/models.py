@@ -92,7 +92,8 @@ def db_init(db_path: str):
             image_url       TEXT    DEFAULT '',
             price           REAL   DEFAULT 0,
             created_at      TEXT   DEFAULT (datetime('now')),
-            FOREIGN KEY (assigned_staff_id) REFERENCES users(id)
+            FOREIGN KEY (assigned_staff_id) REFERENCES users(id) ON DELETE SET NULL,
+            CHECK (available_slots >= 0 AND available_slots <= total_slots)
         )
     """)
 
@@ -105,10 +106,10 @@ def db_init(db_path: str):
             booking_date TEXT   DEFAULT (datetime('now')),
             status      TEXT    NOT NULL DEFAULT 'Booked'
                         CHECK(status IN ('Booked','Cancelled','Completed')),
-            num_people  INTEGER DEFAULT 1,
+            num_people  INTEGER DEFAULT 1 CHECK(num_people >= 1),
             notes       TEXT    DEFAULT '',
-            FOREIGN KEY (user_id) REFERENCES users(id),
-            FOREIGN KEY (trek_id) REFERENCES treks(id)
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+            FOREIGN KEY (trek_id) REFERENCES treks(id) ON DELETE CASCADE
         )
     """)
 
@@ -120,6 +121,13 @@ def db_init(db_path: str):
                VALUES (?, ?, ?, 'admin', 'active', 'System Admin')""",
             ("admin", "admin@trekbuddy.com", generate_password_hash("admin123")),
         )
+
+    # --- Search indexes (support name/ID search from context.txt) ---
+    cur.execute("CREATE INDEX IF NOT EXISTS idx_users_username ON users(username)")
+    cur.execute("CREATE INDEX IF NOT EXISTS idx_users_email ON users(email)")
+    cur.execute("CREATE INDEX IF NOT EXISTS idx_treks_name ON treks(name)")
+    cur.execute("CREATE INDEX IF NOT EXISTS idx_treks_location ON treks(location)")
+    cur.execute("CREATE INDEX IF NOT EXISTS idx_bookings_trek ON bookings(trek_id)")
 
     conn.commit()
     conn.close()
