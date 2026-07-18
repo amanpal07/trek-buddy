@@ -1,5 +1,7 @@
 """Trek Staff routes – dashboard, trek management, participant lists."""
 
+import sqlite3
+
 from flask import Blueprint, render_template, redirect, url_for, request, flash, current_app
 from flask_login import login_required, current_user
 from functools import wraps
@@ -94,11 +96,26 @@ def update_trek(trek_id):
         conn.close()
         return redirect(url_for("staff.trek_detail", trek_id=trek_id))
 
-    conn.execute(
-        "UPDATE treks SET status = ?, available_slots = ? WHERE id = ?",
-        (status, available_slots, trek_id),
-    )
-    conn.commit()
+    # Server-side slot bounds: the DB CHECK (0 <= available_slots <= total_slots)
+    # would otherwise reject an out-of-range value with a 500. Reject early with
+    # a friendly flash and leave the trek unchanged.
+    total_slots = trek["total_slots"]
+    if available_slots < 0 or available_slots > total_slots:
+        flash(f"Available slots must be between 0 and {total_slots}.", "danger")
+        conn.close()
+        return redirect(url_for("staff.trek_detail", trek_id=trek_id))
+
+    try:
+        conn.execute(
+            "UPDATE treks SET status = ?, available_slots = ? WHERE id = ?",
+            (status, available_slots, trek_id),
+        )
+        conn.commit()
+    except sqlite3.IntegrityError:
+        conn.rollback()
+        conn.close()
+        flash("Update failed: slot values are out of range.", "danger")
+        return redirect(url_for("staff.trek_detail", trek_id=trek_id))
     conn.close()
     flash("Trek updated successfully.", "success")
     return redirect(url_for("staff.trek_detail", trek_id=trek_id))
