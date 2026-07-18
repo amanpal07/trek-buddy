@@ -163,6 +163,11 @@ def register_user(db_path: str, username: str, email: str, password: str,
         conn.commit()
         return True, "Registration successful."
     except sqlite3.IntegrityError as exc:
-        return False, f"Registration failed: {exc}"
+        msg = str(exc).lower()
+        if "username" in msg:
+            return False, "Username already taken."
+        if "email" in msg:
+            return False, "Email already registered."
+        return False, "Registration failed. Please try a different username or email."
     finally:
         conn.close()
