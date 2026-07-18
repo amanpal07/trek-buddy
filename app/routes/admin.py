@@ -87,6 +87,8 @@ def add_trek():
         description = request.form.get("description", "").strip()
         price = request.form.get("price", 0, type=float)
         status = request.form.get("status", "Pending")
+        staff_id_raw = request.form.get("staff_id", "").strip()
+        staff_id = int(staff_id_raw) if staff_id_raw else None
 
         if not name or not location:
             flash("Trek name and location are required.", "danger")
@@ -94,10 +96,10 @@ def add_trek():
 
         conn.execute(
             """INSERT INTO treks (name, location, difficulty, duration_days, total_slots,
-               available_slots, status, start_date, end_date, description, price)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
+               available_slots, status, start_date, end_date, description, price, assigned_staff_id)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
             (name, location, difficulty, duration, slots, slots, status,
-             start_date, end_date, description, price),
+             start_date, end_date, description, price, staff_id),
         )
         conn.commit()
         conn.close()
@@ -131,6 +133,8 @@ def edit_trek(trek_id):
         description = request.form.get("description", "").strip()
         price = request.form.get("price", 0, type=float)
         status = request.form.get("status", trek["status"])
+        staff_id_raw = request.form.get("staff_id", "").strip()
+        staff_id = int(staff_id_raw) if staff_id_raw else None
 
         # Recalculate available slots
         booked = conn.execute(
@@ -141,9 +145,9 @@ def edit_trek(trek_id):
         conn.execute(
             """UPDATE treks SET name=?, location=?, difficulty=?, duration_days=?,
                total_slots=?, available_slots=?, status=?, start_date=?, end_date=?,
-               description=?, price=? WHERE id=?""",
+               description=?, price=?, assigned_staff_id=? WHERE id=?""",
             (name, location, difficulty, duration, total_slots, available,
-             status, start_date, end_date, description, price, trek_id),
+             status, start_date, end_date, description, price, staff_id, trek_id),
         )
         conn.commit()
         conn.close()
