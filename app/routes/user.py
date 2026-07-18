@@ -1,5 +1,8 @@
 """User (Trekker) routes – dashboard, booking, profile, history."""
 
+import re
+import sqlite3
+
 from flask import Blueprint, render_template, redirect, url_for, request, flash, current_app
 from flask_login import login_required, current_user
 from functools import wraps
@@ -79,24 +82,31 @@ def book_trek(trek_id):
         flash("This trek is not open for booking.", "warning")
         return redirect(url_for("user.dashboard"))
 
-    if trek["available_slots"] <= 0:
-        conn.close()
-        flash("No available slots for this trek.", "warning")
-        return redirect(url_for("user.dashboard"))
-
     existing = conn.execute(
         "SELECT id FROM bookings WHERE user_id = ? AND trek_id = ? AND status = 'Booked'",
         (current_user.id, trek_id),
     ).fetchone()
-
     if existing:
         conn.close()
         flash("You have already booked this trek.", "info")
         return redirect(url_for("user.dashboard"))
 
+    # Atomically decrement only while slots remain AND the trek is still Open.
+    # Doing this in a single guarded UPDATE prevents a race where two requests
+    # both pass an availability check and drive available_slots below 0 (which
+    # the DB CHECK would reject with a 500).
+    cur = conn.execute(
+        "UPDATE treks SET available_slots = available_slots - 1 "
+        "WHERE id = ? AND status = 'Open' AND available_slots > 0",
+        (trek_id,),
+    )
+    if cur.rowcount == 0:
+        conn.close()
+        flash("No available slots for this trek.", "warning")
+        return redirect(url_for("user.dashboard"))
+
     conn.execute("INSERT INTO bookings (user_id, trek_id) VALUES (?, ?)",
                  (current_user.id, trek_id))
-    conn.execute("UPDATE treks SET available_slots = available_slots - 1 WHERE id = ?", (trek_id,))
     conn.commit()
     conn.close()
     flash("Trek booked successfully!", "success")
@@ -115,9 +125,18 @@ def cancel_booking(booking_id):
         flash("Booking not found.", "danger")
         return redirect(url_for("user.dashboard"))
 
+    if booking["status"] != "Booked":
+        conn.close()
+        flash("This booking cannot be cancelled.", "warning")
+        return redirect(url_for("user.dashboard"))
+
     conn.execute("UPDATE bookings SET status = 'Cancelled' WHERE id = ?", (booking_id,))
-    conn.execute("UPDATE treks SET available_slots = available_slots + 1 WHERE id = ?",
-                 (booking["trek_id"],))
+    # Refund a slot, but never exceed the trek's total capacity (DB CHECK guard).
+    conn.execute(
+        "UPDATE treks SET available_slots = available_slots + 1 "
+        "WHERE id = ? AND available_slots < total_slots",
+        (booking["trek_id"],),
+    )
     conn.commit()
     conn.close()
     flash("Booking cancelled.", "info")
@@ -151,9 +170,20 @@ def profile():
         phone = request.form.get("phone", "").strip()
         bio = request.form.get("bio", "").strip()
 
-        conn.execute("UPDATE users SET full_name=?, email=?, phone=?, bio=? WHERE id=?",
-                     (full_name, email, phone, bio, current_user.id))
-        conn.commit()
+        if email and not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
+            conn.close()
+            flash("Please enter a valid email address.", "danger")
+            return redirect(url_for("user.profile"))
+
+        try:
+            conn.execute("UPDATE users SET full_name=?, email=?, phone=?, bio=? WHERE id=?",
+                         (full_name, email, phone, bio, current_user.id))
+            conn.commit()
+        except sqlite3.IntegrityError:
+            conn.rollback()
+            conn.close()
+            flash("That email is already registered to another account.", "danger")
+            return redirect(url_for("user.profile"))
         conn.close()
         flash("Profile updated.", "success")
         return redirect(url_for("user.profile"))
